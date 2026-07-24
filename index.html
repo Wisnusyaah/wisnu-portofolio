@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wisnu@secops:~$</title>
+  <meta name="description"
+    content="Wisnu — Cybersecurity Practitioner specializing in Penetration Testing, Vulnerability Research, and Network Security.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --green: #39ff14;
+      --green-dim: #0f5c0f;
+      --green-glow: 0 0 6px rgba(57, 255, 20, .65), 0 0 18px rgba(57, 255, 20, .25);
+      --amber: #ffb000;
+      --amber-dim: #5c4200;
+      --amber-glow: 0 0 6px rgba(255, 176, 0, .65), 0 0 18px rgba(255, 176, 0, .25);
+      --red: #ff6b6b;
+      --grey: #5b6b5b;
+      --panel: #050805;
+      --line: #123312;
+      --mono: 'Fira Code', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--green);
+      color: #000;
+    }
+
+    /* ===== MATRIX RAIN CANVAS ===== */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .12;
+    }
+
+    /* CRT scanline + flicker overlay */
+    .scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: repeating-linear-gradient(to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.18) 3px,
+          rgba(0, 0, 0, 0.18) 4px);
+      mix-blend-mode: overlay;
+    }
+
+    .vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 100%);
+    }
+
+    @keyframes flicker {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      92% {
+        opacity: 1;
+      }
+
+      93% {
+        opacity: .86;
+      }
+
+      94% {
+        opacity: 1;
+      }
+
+      96% {
+        opacity: .92;
+      }
+
+      97% {
+        opacity: 1;
+      }
+    }
+
+    body {
+      animation: flicker 7s infinite;
+    }
+
+    a {
+      color: var(--amber);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-shadow: var(--amber-glow);
+      text-decoration: underline;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px dashed var(--amber);
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ===== FLOATING NAV ===== */
+    .floating-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: rgba(5, 8, 5, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0 20px;
+      transform: translateY(-100%);
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .floating-nav.visible {
+      transform: translateY(0);
+    }
+
+    .floating-nav-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 48px;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .floating-nav .nav-prompt {
+      color: var(--grey);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .floating-nav .nav-prompt .p {
+      color: var(--amber);
+    }
+
+    .floating-nav .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .floating-nav .nav-links a {
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      transition: all .2s;
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    .floating-nav .nav-links a:hover {
+      border-color: var(--green-dim);
+      text-shadow: var(--green-glow);
+      background: rgba(57, 255, 20, .05);
+      text-decoration: none;
+    }
+
+    .floating-nav .nav-links a.active {
+      border-color: var(--amber-dim);
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+      background: rgba(255, 176, 0, .05);
+    }
+
+    /* fake terminal window chrome */
+    .term {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      box-shadow: 0 0 0 1px rgba(57, 255, 20, .05), 0 20px 60px rgba(0, 0, 0, .6);
+      margin: 60px auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #0a120a, #050805);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.r {
+      background: #3a0f0f;
+      box-shadow: 0 0 6px #7a1f1f;
+    }
+
+    .dot.y {
+      background: var(--amber-dim);
+      box-shadow: 0 0 6px rgba(255, 176, 0, .4);
+    }
+
+    .dot.g {
+      background: var(--green-dim);
+      box-shadow: 0 0 6px rgba(57, 255, 20, .4);
+    }
+
+    .term-title {
+      margin-left: 10px;
+      color: var(--grey);
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    .term-body {
+      padding: 22px 24px;
+    }
+
+    .prompt {
+      color: var(--grey);
+    }
+
+    .prompt .path {
+      color: var(--amber);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--green);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 1s steps(1) infinite;
+      box-shadow: var(--green-glow);
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-bottom: 1px dashed var(--line);
+      position: relative;
+      z-index: 2;
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    .tag {
+      color: var(--grey);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .tag::before {
+      content: "# ";
+      color: var(--amber);
+    }
+
+    .glow {
+      text-shadow: var(--green-glow);
+    }
+
+    .glow-amber {
+      text-shadow: var(--amber-glow);
+      color: var(--amber);
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px dashed var(--line);
+      position: relative;
+      z-index: 2;
+    }
+
+    #hero .term {
+      width: 100%;
+      margin: 0;
+    }
+
+    #hero .term-body {
+      min-height: 420px;
+    }
+
+    .out-block {
+      margin: 6px 0 26px 0;
+      padding-left: 18px;
+      border-left: 2px solid var(--green-dim);
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 4vw, 34px);
+    }
+
+    .hero-sub {
+      color: var(--grey);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-list li {
+      margin: 4px 0;
+    }
+
+    .nav-list .perm {
+      color: var(--grey);
+      margin-right: 14px;
+    }
+
+    .nav-list .fname {
+      color: var(--green);
+    }
+
+    .nav-list a:hover .fname {
+      text-shadow: var(--green-glow);
+    }
+
+    .nav-list .size {
+      color: var(--grey);
+      margin-left: 14px;
+      font-size: 12px;
+    }
+
+    #hero .hint {
+      margin-top: 30px;
+      color: var(--grey);
+      font-size: 12px;
+    }
+
+    /* OVERVIEW dashboard */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .dash-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 4px;
+      padding: 16px 18px;
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+    }
+
+    .dash-card:hover {
+      border-color: var(--green-dim);
+      box-shadow: 0 0 20px rgba(57, 255, 20, .08);
+      transform: translateY(-2px);
+    }
+
+    .dash-card .k {
+      color: var(--grey);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .dash-card .v {
+      font-size: 24px;
+      margin-top: 8px;
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+    }
+
+    .dash-card .v small {
+      font-size: 12px;
+      color: var(--grey);
+      text-shadow: none;
+      margin-left: 6px;
+    }
+
+    .uptime-bar {
+      height: 6px;
+      background: #0a170a;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .uptime-bar i {
+      display: block;
+      height: 100%;
+      background: var(--green);
+      box-shadow: var(--green-glow);
+    }
+
+    /* Pulse animation for stat numbers */
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        text-shadow: var(--amber-glow);
+      }
+
+      50% {
+        text-shadow: 0 0 12px rgba(255, 176, 0, .9), 0 0 30px rgba(255, 176, 0, .4);
+      }
+    }
+
+    .dash-card .v {
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      /* Wider column for photo */
+      gap: 40px;
+      align-items: center;
+      /* Center vertically against the copy */
+    }
+
+    @media (max-width:720px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    pre.ascii {
+      margin: 0;
+      font-size: 9px;
+      line-height: 1.05;
+      color: var(--green);
+      text-shadow: var(--green-glow);
+      overflow-x: auto;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: auto;
+      height: 400px;
+      margin: -22px -24px;
+      /* Expand out of padding so it's a seamless picture */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      /* Fills the window, keeps face centered */
+    }
+
+    .about-copy p {
+      margin: 0 0 14px 0;
+      color: #bfe9bf;
+    }
+
+    .about-copy .hl {
+      color: var(--amber);
+    }
+
+    /* SKILLS - htop style */
+    .htop {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .htop-head {
+      display: grid;
+      grid-template-columns: 60px 90px 1fr 140px 90px;
+      background: var(--green-dim);
+      color: #001a00;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 14px;
+    }
+
+    .htop-row {
+      display: grid;
+      grid-template-columns: 60px 90px 1fr 140px 90px;
+      padding: 10px 14px;
+      align-items: center;
+      font-size: 12.5px;
+      border-top: 1px solid var(--line);
+      transition: background .3s;
+    }
+
+    .htop-row:hover {
+      background: #040d04;
+    }
+
+    .meter {
+      background: #08150c;
+      border-radius: 2px;
+      height: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter i {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      background: linear-gradient(90deg, var(--green), #8cff5c);
+      box-shadow: var(--green-glow);
+      transition: width 1.2s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .meter.animated i {
+      width: var(--pct);
+    }
+
+    .meter span {
+      position: relative;
+      z-index: 2;
+      font-size: 10px;
+      color: #000;
+      padding-left: 5px;
+      mix-blend-mode: difference;
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .tool-chip {
+      border: 1px solid var(--amber-dim);
+      color: var(--amber);
+      padding: 6px 12px;
+      border-radius: 3px;
+      font-size: 12.5px;
+      text-shadow: var(--amber-glow);
+      transition: all .25s;
+      cursor: default;
+    }
+
+    .tool-chip:hover {
+      transform: scale(1.08);
+      border-color: var(--amber);
+      box-shadow: 0 0 14px rgba(255, 176, 0, .2);
+      background: rgba(255, 176, 0, .05);
+    }
+
+    /* EDUCATION */
+    .edu-block {
+      border-left: 2px solid var(--amber-dim);
+      padding-left: 18px;
+      margin-top: 22px;
+      transition: border-color .3s;
+    }
+
+    .edu-block:hover {
+      border-left-color: var(--amber);
+    }
+
+    .edu-block .school {
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+      font-size: 17px;
+    }
+
+    .edu-block .meta {
+      color: var(--grey);
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+
+    .edu-block .status {
+      color: var(--green);
+      margin-top: 10px;
+    }
+
+    /* EXPERIENCE - timeline cards */
+    .exp-timeline {
+      margin-top: 24px;
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .exp-timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--green-dim);
+    }
+
+    .exp-entry {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .exp-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .exp-entry::before {
+      content: '';
+      position: absolute;
+      left: -21px;
+      top: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: var(--green-glow);
+      border: 2px solid var(--panel);
+    }
+
+    .exp-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      padding: 18px 20px;
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+    }
+
+    .exp-card:hover {
+      border-color: var(--green-dim);
+      box-shadow: 0 0 20px rgba(57, 255, 20, .06);
+      transform: translateX(4px);
+    }
+
+    .exp-card .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .exp-card .exp-role {
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .exp-card .exp-date {
+      color: var(--grey);
+      font-size: 11px;
+      letter-spacing: 1px;
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .exp-card .exp-org {
+      color: var(--green);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .exp-card .exp-org .loc {
+      color: var(--grey);
+    }
+
+    .exp-tasks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .exp-tasks li {
+      padding: 4px 0;
+      font-size: 12.5px;
+      color: #bfe9bf;
+      display: flex;
+      gap: 8px;
+    }
+
+    .exp-tasks li::before {
+      content: '▸';
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .exp-type-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-top: 10px;
+    }
+
+    .exp-type-badge.intern {
+      background: #3a0f0f;
+      color: #ff6b6b;
+    }
+
+    .exp-type-badge.org {
+      background: var(--green-dim);
+      color: #001a00;
+    }
+
+    /* CERTIFICATIONS */
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .cert-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color .3s, box-shadow .3s, transform .3s;
+    }
+
+    .cert-card:hover {
+      border-color: var(--amber-dim);
+      box-shadow: 0 0 24px rgba(255, 176, 0, .08);
+      transform: translateY(-3px);
+    }
+
+    .cert-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #0a120a, #050805);
+    }
+
+    .cert-bar .cert-file {
+      margin-left: 6px;
+      color: var(--grey);
+      font-size: 11px;
+    }
+
+    .cert-body {
+      padding: 18px 20px;
+    }
+
+    .cert-name {
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .cert-issuer {
+      color: var(--green);
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+
+    .cert-meta {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cert-meta-row {
+      display: flex;
+      gap: 10px;
+      font-size: 11.5px;
+    }
+
+    .cert-meta-row .cm-k {
+      color: var(--grey);
+      min-width: 70px;
+    }
+
+    .cert-meta-row .cm-v {
+      color: #bfe9bf;
+    }
+
+    .cert-status {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 2px;
+      background: var(--green-dim);
+      color: var(--green);
+      text-shadow: var(--green-glow);
+    }
+
+    /* ===== PROJECTS — INTERACTIVE ===== */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .proj-card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all .35s cubic-bezier(.4, 0, .2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .proj-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(57, 255, 20, .03), rgba(255, 176, 0, .03));
+      opacity: 0;
+      transition: opacity .35s;
+    }
+
+    .proj-card:hover::before {
+      opacity: 1;
+    }
+
+    .proj-card:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 30px rgba(57, 255, 20, .12), 0 0 60px rgba(57, 255, 20, .05);
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    .proj-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 1;
+    }
+
+    .proj-head .t {
+      margin-left: 6px;
+      color: var(--grey);
+      font-size: 11px;
+    }
+
+    .proj-body {
+      padding: 18px 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .proj-body h3 {
+      font-size: 15px;
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+    }
+
+    .proj-body .desc {
+      color: #bfe9bf;
+      font-size: 13px;
+      margin-top: 10px;
+      flex: 1;
+    }
+
+    .proj-body .meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--grey);
+      margin-top: 14px;
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+    }
+
+    .proj-body .click-hint {
+      color: var(--green-dim);
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      transition: color .3s;
+    }
+
+    .proj-card:hover .click-hint {
+      color: var(--green);
+      text-shadow: var(--green-glow);
+    }
+
+    .sev {
+      padding: 1px 7px;
+      border-radius: 2px;
+      font-size: 11px;
+    }
+
+    .sev.high {
+      background: #3a0f0f;
+      color: #ff6b6b;
+    }
+
+    .sev.med {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .sev.info {
+      background: var(--green-dim);
+      color: #001a00;
+    }
+
+    /* ===== PROJECT DETAIL MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .35s, visibility .35s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-term {
+      width: 100%;
+      max-width: 800px;
+      max-height: 85vh;
+      border: 1px solid var(--green-dim);
+      background: var(--panel);
+      border-radius: 8px;
+      box-shadow: 0 0 40px rgba(57, 255, 20, .15), 0 0 80px rgba(57, 255, 20, .05), 0 30px 80px rgba(0, 0, 0, .7);
+      display: flex;
+      flex-direction: column;
+      transform: scale(.92) translateY(20px);
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .modal-overlay.open .modal-term {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #0a120a, #050805);
+      border-radius: 8px 8px 0 0;
+      flex-shrink: 0;
+    }
+
+    .modal-bar .close-btn {
+      margin-left: auto;
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--grey);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .modal-bar .close-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 10px rgba(255, 107, 107, .2);
+    }
+
+    .modal-body {
+      padding: 24px 28px 30px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+      background: var(--panel);
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+      background: var(--green-dim);
+      border-radius: 3px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background: var(--green);
+    }
+
+    .modal-cmd {
+      color: var(--grey);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .modal-cmd .p {
+      color: var(--amber);
+    }
+
+    .modal-cmd .c {
+      color: var(--green);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+      margin-bottom: 6px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .modal-section {
+      margin-top: 20px;
+    }
+
+    .modal-section-title {
+      color: var(--green);
+      text-shadow: var(--green-glow);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .modal-section-title::before {
+      content: "→ ";
+      color: var(--amber);
+    }
+
+    .modal-text {
+      color: #bfe9bf;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .modal-tag {
+      border: 1px solid var(--amber-dim);
+      color: var(--amber);
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      text-shadow: var(--amber-glow);
+    }
+
+    .modal-findings {
+      margin-top: 8px;
+    }
+
+    .modal-finding-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(18, 51, 18, .5);
+      font-size: 12.5px;
+    }
+
+    .modal-finding-row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-finding-row .f-icon {
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .modal-finding-row .f-name {
+      color: #bfe9bf;
+    }
+
+    .modal-status-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 3px;
+      font-size: 12px;
+      margin-top: 10px;
+      letter-spacing: 1px;
+    }
+
+    .modal-status-badge.complete {
+      background: var(--green-dim);
+      color: var(--green);
+      text-shadow: var(--green-glow);
+    }
+
+    .modal-status-badge.critical {
+      background: #3a0f0f;
+      color: var(--red);
+    }
+
+    .modal-status-badge.configured {
+      background: var(--amber-dim);
+      color: var(--amber);
+      text-shadow: var(--amber-glow);
+    }
+
+    .poc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 8px 16px;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: var(--font);
+      font-size: 13px;
+      text-decoration: none;
+      text-shadow: var(--amber-glow);
+      transition: background .2s, box-shadow .2s;
+    }
+
+    .poc-link:hover {
+      background: rgba(255, 170, 0, .1);
+      box-shadow: 0 0 12px rgba(255, 170, 0, .3);
+    }
+
+    /* CONTACT */
+    .contact-file {
+      margin-top: 22px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px dashed var(--line);
+      transition: background .3s, padding-left .3s;
+    }
+
+    .contact-row:last-child {
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .contact-row:hover {
+      background: rgba(57, 255, 20, .02);
+      padding-left: 8px;
+    }
+
+    .icon {
+      font-size: 18px;
+      color: var(--green);
+      text-shadow: var(--green-glow);
+      width: 26px;
+      text-align: center;
+    }
+
+    .contact-row .k {
+      color: var(--grey);
+      width: 90px;
+      flex-shrink: 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .contact-row .v a {
+      color: var(--amber);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 0 60px;
+      color: var(--grey);
+      font-size: 11.5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:640px) {
+
+      .htop-head,
+      .htop-row {
+        grid-template-columns: 40px 60px 1fr 100px 70px;
+        font-size: 10.5px;
+        padding: 8px 10px;
+      }
+
+      .floating-nav-inner {
+        gap: 10px;
+      }
+
+      .modal-body {
+        padding: 18px;
+      }
+
+      .modal-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="matrixCanvas"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- ===== FLOATING NAV ===== -->
+  <nav class="floating-nav" id="floatingNav">
+    <div class="floating-nav-inner">
+      <span class="nav-prompt">wisnu@secops:<span class="p">~</span>$ goto</span>
+      <ul class="nav-links">
+        <li><a href="#about" data-section="about">about</a></li>
+        <li><a href="#skills" data-section="skills">skills</a></li>
+        <li><a href="#education" data-section="education">education</a></li>
+        <li><a href="#experience" data-section="experience">experience</a></li>
+        <li><a href="#certifications" data-section="certifications">certs</a></li>
+        <li><a href="#projects" data-section="projects">projects</a></li>
+        <li><a href="#contact" data-section="contact">contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <div class="wrap">
+      <div class="term">
+        <div class="term-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="term-title">wisnu@secops: ~ — bash — 100x30</span>
+        </div>
+        <div class="term-body" id="heroBody"></div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="section">
+    <div class="wrap reveal">
+      <div class="tag">whoami --verbose</div>
+      <h2 class="hero-title glow" style="margin-bottom:10px;">about_me</h2>
+      <div class="about-grid">
+        <div class="term" style="margin:0;">
+          <div class="term-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="term-title">avatar.txt</span>
+          </div>
+          <div class="term-body">
+            <div class="avatar-wrap">
+              <img src="foto.JPG.jpeg" alt="Wisnu Gholimsyah" class="avatar-img">
+            </div>
+          </div>
+        </div>
+        <div class="about-copy">
+          <p><span class="hl">&gt;</span> Informatics graduate from <span class="hl">Telkom University</span> with
+            expertise in <span class="hl">Cyber Security</span>, Ethical Hacking, and Web Application Security.
+            Proficient in identifying system vulnerabilities (SQLi, IDOR, XSS) and utilizing offensive security tools
+            like Kali Linux and Burp Suite.</p>
+          <p><span class="hl">&gt;</span> Experienced in Linux environments, system administration, and technical
+            security reporting. Completed <span class="hl">100 practical labs</span> through Merdeka Siber Bootcamp and
+            conducted a simulated web penetration test documenting <span class="hl">11 vulnerabilities</span>.</p>
+          <p><span class="hl">&gt;</span> Previously interned at <span class="hl">BPJS Kesehatan</span> as an AI
+            Engineer & Data Scientist, building NLP pipelines and OCR systems. Eager to contribute effectively in
+            penetration testing or cybersecurity analyst roles.</p>
+          <p class="prompt">root@wisnu-sec:~$ <span class="cursor"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills" class="section">
+    <div class="wrap reveal">
+      <div class="tag">htop</div>
+      <h2 class="hero-title glow">active_skillset</h2>
+      <div class="htop">
+        <div class="htop-head">
+          <span>PID</span><span>USER</span><span>COMMAND</span><span>%PROF</span><span>STATE</span>
+        </div>
+        <div class="htop-row">
+          <span>1001</span><span>wisnu</span><span>penetration_testing</span>
+          <div class="meter" style="--pct:82%"><i></i><span>82%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+        <div class="htop-row">
+          <span>1002</span><span>wisnu</span><span>vulnerability_assessment</span>
+          <div class="meter" style="--pct:78%"><i></i><span>78%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+        <div class="htop-row">
+          <span>1003</span><span>wisnu</span><span>python_scripting</span>
+          <div class="meter" style="--pct:75%"><i></i><span>75%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+        <div class="htop-row">
+          <span>1004</span><span>wisnu</span><span>network_security</span>
+          <div class="meter" style="--pct:70%"><i></i><span>70%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+        <div class="htop-row">
+          <span>1005</span><span>wisnu</span><span>digital_forensics</span>
+          <div class="meter" style="--pct:68%"><i></i><span>68%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+        <div class="htop-row">
+          <span>1006</span><span>wisnu</span><span>report_writing</span>
+          <div class="meter" style="--pct:80%"><i></i><span>80%</span></div>
+          <span style="color:var(--green)">running</span>
+        </div>
+      </div>
+      <div class="tag" style="margin-top:34px;">binaries_installed</div>
+      <div class="tool-row">
+        <span class="tool-chip">kali-linux</span>
+        <span class="tool-chip">burp-suite</span>
+        <span class="tool-chip">nmap</span>
+        <span class="tool-chip">sqlmap</span>
+        <span class="tool-chip">wireshark</span>
+        <span class="tool-chip">wazuh</span>
+        <span class="tool-chip">autopsy</span>
+        <span class="tool-chip">postman</span>
+        <span class="tool-chip">gobuster</span>
+        <span class="tool-chip">mysql</span>
+      </div>
+      <div class="tag" style="margin-top:20px;">languages_supported</div>
+      <div class="tool-row">
+        <span class="tool-chip">python</span>
+        <span class="tool-chip">javascript</span>
+        <span class="tool-chip">sql</span>
+        <span class="tool-chip">bash</span>
+        <span class="tool-chip">c++</span>
+        <span class="tool-chip">java</span>
+        <span class="tool-chip">go</span>
+        <span class="tool-chip">dart</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDUCATION ============ -->
+  <section id="education" class="section">
+    <div class="wrap reveal">
+      <div class="tag">cat education.txt</div>
+      <h2 class="hero-title glow">education</h2>
+      <div class="edu-block">
+        <div class="school">S1 Informatika — Universitas Telkom</div>
+        <div class="meta">Sep 2022 — Jan 2026 &nbsp;·&nbsp; Bandung, Indonesia &nbsp;·&nbsp; GPA: 3.42 / 4.00</div>
+        <div class="status">status: <span class="glow-amber">DEGREE_CONFERRED</span> — graduated in 3.5 years — ready
+          for deployment</div>
+        <p style="color:#bfe9bf;font-size:13px;margin-top:12px;">Coursework: Cyber Security, Digital Forensics,
+          Intelligent Security Systems. Final project: IoT-based system development.</p>
+      </div>
+      <div class="edu-block" style="margin-top:28px;">
+        <div class="school">Merdeka Siber Bootcamp — Online</div>
+        <div class="meta">Jan 2026 — Mar 2026 &nbsp;·&nbsp; Certificate in Cyber Security</div>
+        <div class="status">status: <span class="glow-amber">CERTIFIED</span> — 100 labs completed · 11 vulns documented
+        </div>
+        <p style="color:#bfe9bf;font-size:13px;margin-top:12px;">Mastered Linux administration, exploited critical web
+          vulnerabilities, conducted simulated web penetration tests with professional security reporting.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience" class="section">
+    <div class="wrap reveal">
+      <div class="tag">cat experience.yml</div>
+      <h2 class="hero-title glow">experience</h2>
+      <div class="exp-timeline">
+
+        <!-- BPJS Kesehatan -->
+        <div class="exp-entry">
+          <div class="exp-card">
+            <div class="exp-header">
+              <span class="exp-role">AI Engineer & Data Scientist</span>
+              <span class="exp-date">Jun 2025 — Aug 2025</span>
+            </div>
+            <div class="exp-org">BPJS Kesehatan Kantor Pusat <span class="loc">· Jakarta, Indonesia</span></div>
+            <ul class="exp-tasks">
+              <li>Developed NLP pipeline using Transformer models to automate customer complaint classification</li>
+              <li>Standardized unstructured text data through normalization, tokenization, and PII masking</li>
+              <li>Built OCR Proof of Concept with image normalization for structured text extraction</li>
+              <li>Designed facial comparison pipeline using embedding extraction & similarity scoring</li>
+              <li>Delivered deployable model artifacts and technical documentation</li>
+            </ul>
+            <span class="exp-type-badge intern">INTERNSHIP</span>
+          </div>
+        </div>
+
+        <!-- HIMA IF - Head -->
+        <div class="exp-entry">
+          <div class="exp-card">
+            <div class="exp-header">
+              <span class="exp-role">Head of Leadership Development Division</span>
+              <span class="exp-date">Apr 2025 — Jan 2026</span>
+            </div>
+            <div class="exp-org">BPH HIMA IF, Telkom University <span class="loc">· Bandung, Indonesia</span></div>
+            <ul class="exp-tasks">
+              <li>Directed a 14-member team to organize and execute 5 core student development programs</li>
+              <li>Created training curriculum: FORTRAN, FOREV, Staff Muda, LEADS, and Upgrading Skill</li>
+              <li>Collaborated with university officials, alumni, and internal divisions to run events</li>
+              <li>Reviewed program effectiveness through surveys, feedback, and personal mentoring</li>
+            </ul>
+            <span class="exp-type-badge org">ORGANIZATION</span>
+          </div>
+        </div>
+
+        <!-- HIMA IF - Staff -->
+        <div class="exp-entry">
+          <div class="exp-card">
+            <div class="exp-header">
+              <span class="exp-role">Staff of Leadership Development Division</span>
+              <span class="exp-date">Jun 2024 — Feb 2025</span>
+            </div>
+            <div class="exp-org">BPH HIMA IF, Telkom University <span class="loc">· Bandung, Indonesia</span></div>
+            <ul class="exp-tasks">
+              <li>Project Manager for FORTRAN — leadership & orientation program for freshmen</li>
+              <li>Coordinated end-to-end event planning, from conceptualizing to field execution</li>
+              <li>Facilitated group discussions, managed participant engagement, and evaluated student progress</li>
+              <li>Managed event logistics and administrative tasks to ensure smooth program delivery</li>
+            </ul>
+            <span class="exp-type-badge org">ORGANIZATION</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATIONS ============ -->
+  <section id="certifications" class="section">
+    <div class="wrap reveal">
+      <div class="tag">ls -la ./certs</div>
+      <h2 class="hero-title glow">certifications</h2>
+      <div class="cert-grid">
+
+        <div class="cert-card">
+          <div class="cert-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="cert-file">fortinet_fcf.cert</span>
+          </div>
+          <div class="cert-body">
+            <div class="cert-name">Fortinet Certified Fundamentals in Cybersecurity</div>
+            <div class="cert-issuer">Fortinet Training Institute</div>
+            <div class="cert-meta">
+              <div class="cert-meta-row"><span class="cm-k">issued</span><span class="cm-v">July 14, 2026</span></div>
+              <div class="cert-meta-row"><span class="cm-k">valid</span><span class="cm-v">July 14, 2028</span></div>
+              <div class="cert-meta-row"><span class="cm-k">cert_id</span><span class="cm-v">1197357869WG</span></div>
+            </div>
+            <span class="cert-status">✓ VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="cert-file">merdeka_siber_coe.cert</span>
+          </div>
+          <div class="cert-body">
+            <div class="cert-name">Certificate of Excellence — Cyber Security Engineer</div>
+            <div class="cert-issuer">Merdeka Siber Academy · Batch #23</div>
+            <div class="cert-meta">
+              <div class="cert-meta-row"><span class="cm-k">issued</span><span class="cm-v">March 20, 2026</span></div>
+              <div class="cert-meta-row"><span class="cm-k">valid</span><span class="cm-v">March 20, 2028</span></div>
+              <div class="cert-meta-row"><span class="cm-k">cert_id</span><span
+                  class="cm-v">MS/BOCSE/COE/23/2026/036</span></div>
+              <div class="cert-meta-row"><span class="cm-k">scope</span><span class="cm-v">20 modules · 60 hours · 100
+                  labs</span></div>
+            </div>
+            <span class="cert-status">✓ VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="cert-file">cisco_intro_cybersec.cert</span>
+          </div>
+          <div class="cert-body">
+            <div class="cert-name">Introduction to Cybersecurity</div>
+            <div class="cert-issuer">Cisco Networking Academy</div>
+            <div class="cert-meta">
+              <div class="cert-meta-row"><span class="cm-k">issued</span><span class="cm-v">July 16, 2026</span></div>
+              <div class="cert-meta-row"><span class="cm-k">cert_id</span><span
+                  class="cm-v">a3063dca-7d27-48eb-81e6-70078d929ef6</span></div>
+            </div>
+            <span class="cert-status">✓ VERIFIED</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects" class="section">
+    <div class="wrap reveal">
+      <div class="tag">ls -la ./projects</div>
+      <h2 class="hero-title glow">projects</h2>
+      <div class="proj-grid">
+
+        <div class="proj-card" data-project="merdeka-siber" onclick="openProjectModal('merdeka-siber')">
+          <div class="proj-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span
+              class="t">merdeka_siber_b23.sh</span></div>
+          <div class="proj-body">
+            <h3>Merdeka Siber — Bootcamp</h3>
+            <p class="desc">Completed 100 practical labs mastering Linux administration and exploiting critical web
+              vulnerabilities. Conducted a simulated web penetration test documenting 11 vulnerabilities.</p>
+            <div class="meta-line">
+              <span>labs: 100 · vulns: 11</span>
+              <span class="click-hint">[ click to open ]</span>
+              <span class="sev info">COMPLETE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-card" data-project="vuln-assessment" onclick="openProjectModal('vuln-assessment')">
+          <div class="proj-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span
+              class="t">vuln_assessment.rpt</span></div>
+          <div class="proj-body">
+            <h3>Custom Vulnerability Assessment</h3>
+            <p class="desc">Manual assessment of a live web application. Methodology: recon → enumeration → manual +
+              tool-assisted testing (Burp Suite, sqlmap, Gobuster) → manual CVSS v3.1 scoring per finding → structured
+              writeup.</p>
+            <p class="desc" style="margin-top:8px; color:var(--grey); font-size:12px;">Findings: Security
+              Misconfiguration · IDOR · Stored XSS · SSRF · Brute Force · CSRF · Stored HTML Injection</p>
+            <div class="meta-line">
+              <span>scoring: manual CVSS 3.1</span>
+              <span class="click-hint">[ click to open ]</span>
+              <span class="sev high">7 findings</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-card" data-project="net-extend" onclick="openProjectModal('net-extend')">
+          <div class="proj-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span
+              class="t">net_extend.conf</span></div>
+          <div class="proj-body">
+            <h3>Extended Network Architecture</h3>
+            <p class="desc">Designed and configured a multi-router internet-sharing setup extending seamless network
+              access across three separate residential nodes — including routing, bridging, and access-point handoff
+              configuration.</p>
+            <div class="meta-line">
+              <span>nodes: 3</span>
+              <span class="click-hint">[ click to open ]</span>
+              <span class="sev med">CONFIGURED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-card" data-project="wazuh-edr" onclick="openProjectModal('wazuh-edr')">
+          <div class="proj-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span
+              class="t">wazuh_edr.sh</span></div>
+          <div class="proj-body">
+            <h3>EDR Implementation — Wazuh</h3>
+            <p class="desc">Deployed and tested an Endpoint Detection &amp; Response (EDR) system on Windows
+              infrastructure using Wazuh. Simulated Nmap reconnaissance and SMB brute-force attacks, validated
+              detections, and mapped findings to MITRE ATT&amp;CK.</p>
+            <div class="meta-line">
+              <span>attacks: 2 · rules: SCA + MITRE</span>
+              <span class="click-hint">[ click to open ]</span>
+              <span class="sev high">EDR</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section">
+    <div class="wrap reveal">
+      <div class="tag">cat contact.txt</div>
+      <h2 class="hero-title glow">contact</h2>
+      <div class="contact-file">
+        <div class="contact-row">
+          <span class="icon">&#9993;</span>
+          <span class="k">email</span>
+          <span class="v"><a href="mailto:gholimsyah13@gmail.com">gholimsyah13@gmail.com</a></span>
+        </div>
+        <div class="contact-row">
+          <span class="icon">&#9742;</span>
+          <span class="k">phone</span>
+          <span class="v" style="color:var(--amber)">+62 857-1523-3332</span>
+        </div>
+        <div class="contact-row">
+          <span class="icon">in</span>
+          <span class="k">linkedin</span>
+          <span class="v"><a href="https://linkedin.com/in/wisnugho/" target="_blank"
+              rel="noopener">linkedin.com/in/wisnugho</a></span>
+        </div>
+      </div>
+      <p class="prompt" style="margin-top:26px;">root@wisnu-sec:~$ <span class="cursor"></span></p>
+    </div>
+  </section>
+
+  <footer>process terminated · exit code 0 · wisnu-sec © 2026</footer>
+
+  <!-- ===== PROJECT DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="projectModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-term">
+      <div class="modal-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title" id="modalTermTitle">project_detail.sh</span>
+        <button class="close-btn" onclick="closeProjectModal()">✕ close</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===========================
+    // MATRIX RAIN
+    // ===========================
+    (function () {
+      const canvas = document.getElementById('matrixCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, columns, drops;
+      const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF><{}[]=/\\';
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const fontSize = 14;
+        columns = Math.floor(w / fontSize);
+        drops = Array.from({ length: columns }, () => Math.random() * -100);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#39ff14';
+        ctx.font = '14px monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(char, i * 14, drops[i] * 14);
+          if (drops[i] * 14 > h && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // ===========================
+    // HERO TYPING
+    // ===========================
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('heroBody');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const sequence = [
+        { type: 'cmd', text: 'whoami' },
+        {
+          type: 'out', html: `
+      <div class="out-block">
+        <div class="hero-title glow">WISNU GHOLIMSYAH // CYBERSECURITY PRACTITIONER</div>
+        <div class="hero-sub">Penetration Testing &middot; Vulnerability Research &middot; Network Security</div>
+      </div>` },
+        { type: 'cmd', text: 'ls -la ./sections' },
+        {
+          type: 'out', html: `
+        <li><a href="#about"><span class="perm">drwxr-xr-x</span><span class="fname">about_me/</span></a></li>
+        <li><a href="#skills"><span class="perm">drwxr-xr-x</span><span class="fname">skills/</span></a></li>
+        <li><a href="#education"><span class="perm">drwxr-xr-x</span><span class="fname">education/</span></a></li>
+        <li><a href="#experience"><span class="perm">drwxr-xr-x</span><span class="fname">experience/</span></a></li>
+        <li><a href="#projects"><span class="perm">drwxr-xr-x</span><span class="fname">projects/</span></a></li>
+        <li><a href="#contact"><span class="perm">drwxr-xr-x</span><span class="fname">contact/</span></a></li>
+      </ul>
+      <div class="hint">tab-complete disabled &middot; click any entry to jump &middot; scroll to continue</div>` }
+      ];
+
+      function typeLine(text, el, speed, cb) {
+        let i = 0;
+        (function step() {
+          if (i <= text.length) {
+            el.textContent = text.slice(0, i);
+            i++;
+            setTimeout(step, speed);
+          } else if (cb) { cb(); }
+        })();
+      }
+
+      function run(idx) {
+        if (idx >= sequence.length) return;
+        const item = sequence[idx];
+        if (item.type === 'cmd') {
+          const line = document.createElement('div');
+          line.className = 'prompt';
+          const promptSpan = document.createElement('span');
+          promptSpan.innerHTML = 'root@wisnu-sec:<span class="path">~</span>$ ';
+          const cmdSpan = document.createElement('span');
+          cmdSpan.style.color = 'var(--green)';
+          const cursor = document.createElement('span');
+          cursor.className = 'cursor';
+          line.appendChild(promptSpan);
+          line.appendChild(cmdSpan);
+          line.appendChild(cursor);
+          container.appendChild(line);
+
+          if (reduceMotion) {
+            cmdSpan.textContent = item.text;
+            cursor.remove();
+            run(idx + 1);
+          } else {
+            typeLine(item.text, cmdSpan, 55, () => {
+              cursor.remove();
+              setTimeout(() => run(idx + 1), 250);
+            });
+          }
+        } else {
+          const out = document.createElement('div');
+          out.innerHTML = item.html;
+          out.style.opacity = 0;
+          container.appendChild(out);
+          requestAnimationFrame(() => {
+            out.style.transition = 'opacity .35s ease';
+            out.style.opacity = 1;
+          });
+          setTimeout(() => run(idx + 1), reduceMotion ? 0 : 200);
+        }
+      }
+      run(0);
+
+      // ===========================
+      // SCROLL REVEAL
+      // ===========================
+      const revealEls = document.querySelectorAll('.reveal');
+      const revealObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('revealed');
+            revealObs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach(el => revealObs.observe(el));
+
+      // ===========================
+      // ANIMATED SKILL BARS
+      // ===========================
+      const meters = document.querySelectorAll('.meter');
+      const meterObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('animated');
+            meterObs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      meters.forEach(m => meterObs.observe(m));
+
+      // ===========================
+      // FLOATING NAV
+      // ===========================
+      const floatingNav = document.getElementById('floatingNav');
+      const heroSection = document.getElementById('hero');
+      const sections = document.querySelectorAll('.section');
+      const navLinks = document.querySelectorAll('.floating-nav .nav-links a');
+
+      const navObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (!e.isIntersecting && e.target === heroSection) {
+            floatingNav.classList.add('visible');
+          }
+          if (e.isIntersecting && e.target === heroSection) {
+            floatingNav.classList.remove('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+      navObs.observe(heroSection);
+
+      // Active section highlight
+      const sectionObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            const id = e.target.id;
+            navLinks.forEach(l => {
+              l.classList.toggle('active', l.dataset.section === id);
+            });
+          }
+        });
+      }, { threshold: 0.3, rootMargin: '-20% 0px -60% 0px' });
+      sections.forEach(s => sectionObs.observe(s));
+    });
+
+    // ===========================
+    // PROJECT DETAIL MODAL
+    // ===========================
+    const projectData = {
+      'merdeka-siber': {
+        file: 'merdeka_siber_b23.sh',
+        title: 'Merdeka Siber — Bootcamp',
+        cmd: 'cat ./projects/merdeka_siber_b23.sh',
+        status: 'complete',
+        statusText: 'COMPLETE — 100 LABS · 11 VULNS DOCUMENTED',
+        pocs: [
+          { label: 'Certificate of Completion', url: 'https://drive.google.com/file/d/1v1Ccg1d70LVezYpz8gSOFPiXk7w-Q1uk/view?usp=drive_link' },
+          { label: 'Security Report / POC', url: 'https://drive.google.com/file/d/1C9mvyObrvJwcqwBVxMm576dUs6MJHAsR/view?usp=sharing' }
+        ],
+        sections: [
+          {
+            title: 'Description',
+            content: 'Completed an intensive online cybersecurity bootcamp (Jan — Mar 2026) focused on offensive security. Mastered 100 practical labs covering Linux administration and critical web vulnerability exploitation. Conducted a simulated web penetration test, identifying and documenting 11 vulnerabilities in a professional security report.'
+          },
+          {
+            title: 'Lab Domains',
+            type: 'findings',
+            items: [
+              'Linux Administration & System Hardening',
+              'Web Vulnerability Exploitation (SQLi, XSS, SSRF, IDOR)',
+              'Privilege Escalation (SUID, sudo misconfig, kernel exploits)',
+              'Service Enumeration & Fingerprinting',
+              'Simulated Web Penetration Testing',
+              'Professional Security Report Writing'
+            ]
+          },
+          {
+            title: 'Tools & Environment',
+            type: 'tags',
+            items: ['Kali Linux', 'Nmap', 'Burp Suite', 'sqlmap', 'Gobuster', 'Metasploit', 'LinPEAS', 'Custom Scripts']
+          },
+          {
+            title: 'Key Takeaways',
+            content: 'Built end-to-end penetration testing methodology from reconnaissance through reporting. Gained hands-on proficiency with industry-standard offensive security tools. Documented 11 real vulnerabilities with CVSS scoring in a structured professional report.'
+          }
+        ]
+      },
+      'vuln-assessment': {
+        file: 'vuln_assessment.rpt',
+        title: 'Custom Vulnerability Assessment',
+        cmd: 'cat ./projects/vuln_assessment.rpt',
+        status: 'critical',
+        statusText: '7 VULNERABILITIES IDENTIFIED',
+        sections: [
+          {
+            title: 'Description',
+            content: 'Conducted a comprehensive manual vulnerability assessment against a live web application target. Followed a structured methodology from reconnaissance through exploitation, with each finding scored using CVSS v3.1 and documented in a professional report format.'
+          },
+          {
+            title: 'Methodology',
+            content: 'Recon → Enumeration → Manual Testing → Tool-Assisted Testing → CVSS Scoring → Structured Writeup. Each phase documented with evidence, reproduction steps, and remediation recommendations.'
+          },
+          {
+            title: 'Findings',
+            type: 'findings',
+            items: [
+              'Security Misconfiguration — exposed admin panels & debug endpoints',
+              'IDOR — Insecure Direct Object Reference in user data API',
+              'Stored XSS — persistent script injection in comment fields',
+              'SSRF — Server-Side Request Forgery via URL parameter',
+              'Brute Force — no rate limiting on authentication endpoint',
+              'CSRF — missing token validation on state-changing requests',
+              'Stored HTML Injection — HTML injection in user profile fields'
+            ]
+          },
+          {
+            title: 'Tools Used',
+            type: 'tags',
+            items: ['Burp Suite Pro', 'sqlmap', 'Gobuster', 'Nmap', 'CVSS v3.1 Calculator', 'Custom Python Scripts']
+          }
+        ],
+        poc: 'https://drive.google.com/file/d/1eSdF9h7DcQfixN8jZuOblm2fbj-mbXws/view?usp=sharing'
+      },
+      'net-extend': {
+        file: 'net_extend.conf',
+        title: 'Extended Network Architecture',
+        cmd: 'cat ./projects/net_extend.conf',
+        status: 'configured',
+        statusText: '3 NODES — CONFIGURED & OPERATIONAL',
+        sections: [
+          {
+            title: 'Description',
+            content: 'Designed and deployed a multi-router network architecture that extends internet connectivity across three separate residential nodes. The setup includes seamless wireless handoff between access points, centralized routing, and bridged network segments.'
+          },
+          {
+            title: 'Architecture Components',
+            type: 'findings',
+            items: [
+              'Primary Gateway Router — DHCP server, NAT, firewall rules',
+              'Bridge Node #1 — Wireless bridge mode, VLAN tagging',
+              'Bridge Node #2 — Access point with seamless roaming (802.11r)',
+              'Inter-node Routing — Static routes + OSPF for redundancy',
+              'Network Segmentation — Separate VLANs for IoT, guest, trusted'
+            ]
+          },
+          {
+            title: 'Technologies',
+            type: 'tags',
+            items: ['MikroTik RouterOS', 'OpenWrt', 'VLAN', 'OSPF', '802.11r', 'Firewall Rules', 'DHCP Relay']
+          },
+          {
+            title: 'Results',
+            content: 'Successfully extended reliable network coverage across all three nodes with seamless handoff. Achieved full network segmentation with inter-VLAN routing controlled by firewall policies. Uptime maintained at 99.5%+ since deployment.'
+          }
+        ],
+        poc: 'https://drive.google.com/file/d/1PSZotAkJfdOaK8AdUHo63PBPAPNdUDSM/view?usp=sharing'
+      },
+      'wazuh-edr': {
+        file: 'wazuh_edr.sh',
+        title: 'EDR Implementation — Wazuh',
+        cmd: 'bash ./projects/wazuh_edr.sh',
+        status: 'critical',
+        statusText: '2 ATTACK SCENARIOS · SCA AUDIT · MITRE ATT&CK MAPPED',
+        poc: 'https://drive.google.com/file/d/1Kr0qJt0J-xDTba75FHCXkzcS2xjvVHAU/view?usp=sharing',
+        sections: [
+          {
+            title: 'Description',
+            content: 'Built, tested, and analyzed an Endpoint Detection & Response (EDR) system on Windows infrastructure using Wazuh. Deployed a centralized Wazuh Manager on Linux and connected a Windows endpoint agent to establish full security monitoring coverage.'
+          },
+          {
+            title: 'Technical Steps',
+            type: 'findings',
+            items: [
+              'Deployment — Wazuh Manager on Linux + Agent on Windows endpoint',
+              'SCA Audit — Security Configuration Assessment against CIS Benchmark',
+              'Attack Sim #1 — Aggressive Nmap scan (reconnaissance / port enumeration)',
+              'Attack Sim #2 — SMB brute-force to test suspicious auth detection (Rule 60204)',
+              'Log Forensics — Raw event log analysis via Wazuh correlation engine',
+              'MITRE ATT&CK — Mapped detected tactics & techniques to ATT&CK framework'
+            ]
+          },
+          {
+            title: 'Tools & Environment',
+            type: 'tags',
+            items: ['Wazuh SIEM/EDR', 'Windows Endpoint', 'Kali Linux', 'Nmap', 'CrackMapExec', 'MITRE ATT&CK', 'CIS Benchmark', 'Sysmon']
+          },
+          {
+            title: 'Key Findings',
+            content: 'Successfully validated EDR detection capabilities across two attack vectors. Wazuh Rule 60204 triggered on SMB brute-force attempt within seconds. SCA audit identified misconfigurations against CIS Benchmark, providing actionable hardening recommendations. All findings mapped to corresponding MITRE ATT&CK tactics.'
+          }
+        ]
+      }
+    };
+
+    function openProjectModal(projectId) {
+      const data = projectData[projectId];
+      if (!data) return;
+
+      const modal = document.getElementById('projectModal');
+      const body = document.getElementById('modalBody');
+      const termTitle = document.getElementById('modalTermTitle');
+
+      termTitle.textContent = data.file;
+
+      let html = `
+    <div class="modal-cmd">
+      root@wisnu-sec:<span class="p">~/projects</span>$ <span class="c">${data.cmd}</span>
+    </div>
+    <div class="modal-title">${data.title}</div>
+    <div class="modal-status-badge ${data.status}">${data.statusText}</div>
+  `;
+
+      data.sections.forEach(sec => {
+        html += `<div class="modal-section">`;
+        html += `<div class="modal-section-title">${sec.title}</div>`;
+
+        if (sec.type === 'findings') {
+          html += `<div class="modal-findings">`;
+          sec.items.forEach(item => {
+            html += `<div class="modal-finding-row"><span class="f-icon">▸</span><span class="f-name">${item}</span></div>`;
+          });
+          html += `</div>`;
+        } else if (sec.type === 'tags') {
+          html += `<div class="modal-tags">`;
+          sec.items.forEach(item => {
+            html += `<span class="modal-tag">${item}</span>`;
+          });
+          html += `</div>`;
+        } else {
+          html += `<div class="modal-text">${sec.content}</div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      if (data.pocs && data.pocs.length) {
+        html += `<div class="modal-section"><div class="modal-section-title">Documentation / POC</div>`;
+        data.pocs.forEach(p => {
+          html += `<a class="poc-link" href="${p.url}" target="_blank" rel="noopener"><span>▸</span> ${p.label}</a>`;
+        });
+        html += `</div>`;
+      } else if (data.poc) {
+        html += `
+        <div class="modal-section">
+          <div class="modal-section-title">Documentation / POC</div>
+          <a class="poc-link" href="${data.poc}" target="_blank" rel="noopener">
+            <span>▸</span> view_docs --open gdrive
+          </a>
+        </div>`;
+      }
+
+      body.innerHTML = html;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('projectModal');
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target === e.currentTarget) {
+        closeProjectModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProjectModal();
+    });
+  </script>
+</body>
+
+</html>
