@@ -1,27 +1,23 @@
-import { Navbar } from "@/components/Navbar";
+import { TopRail } from "@/components/TopRail";
 import { HeroSection } from "@/components/HeroSection";
-import { AboutSection } from "@/components/AboutSection";
-import { ProjectsSection } from "@/components/ProjectsSection";
-import { ExperienceSection } from "@/components/ExperienceSection";
-import { SkillsSection } from "@/components/SkillsSection";
-import { CertificationsSection } from "@/components/CertificationsSection";
-import { ContactSection } from "@/components/ContactSection";
-import { Footer } from "@/components/Footer";
+import { EngagementsSection } from "@/components/EngagementsSection";
+import { ProfileSection } from "@/components/ProfileSection";
+import { ChronologySection } from "@/components/ChronologySection";
+import { CredentialsSection } from "@/components/CredentialsSection";
+import { ContactFooter } from "@/components/ContactFooter";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#07090c] text-slate-200">
-      <Navbar />
+    <div className="min-h-screen bg-canvas text-ink">
+      <TopRail />
       <main>
         <HeroSection />
-        <AboutSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <CertificationsSection />
-        <ContactSection />
+        <EngagementsSection />
+        <ProfileSection />
+        <ChronologySection />
+        <CredentialsSection />
       </main>
-      <Footer />
+      <ContactFooter />
     </div>
   );
 }

@@ -1,13 +1,7 @@
-export interface StatItem {
-  value: string;
+export interface SpecLedgerItem {
   label: string;
-  detail: string;
-}
-
-export interface FocusPillar {
-  title: string;
-  description: string;
-  tags: string[];
+  value: string;
+  subvalue: string;
 }
 
 export interface ProjectLink {
@@ -16,20 +10,24 @@ export interface ProjectLink {
   kind: "report" | "certificate" | "poc";
 }
 
+export interface FindingEntry {
+  title: string;
+  detail: string;
+}
+
 export interface ProjectItem {
   id: string;
+  index: string;
   code: string;
+  year: string;
   title: string;
-  category: "Offensive Security" | "Detection & EDR" | "Network Engineering";
-  statusLabel: string;
-  statusTone: "emerald" | "rose" | "amber" | "cyan";
+  category: "Offensive" | "Detection & EDR" | "Network";
+  outcomeTag: string;
   summary: string;
-  metricPrimary: string;
-  metricSecondary: string;
   overview: string;
   methodology?: string[];
   findingsTitle: string;
-  findings: string[];
+  findings: FindingEntry[];
   tools: string[];
   takeawaysTitle: string;
   takeaways: string;
@@ -52,22 +50,17 @@ export interface EducationItem {
   degree: string;
   period: string;
   location: string;
-  badge: string;
+  credential: string;
   metric: string;
   summary: string;
 }
 
-export interface CoreSkill {
-  name: string;
-  category: string;
-  level: number;
-  detail: string;
-}
-
-export interface ToolGroup {
+export interface CapabilityColumn {
+  index: string;
   title: string;
-  subtitle: string;
-  items: string[];
+  summary: string;
+  disciplines: string[];
+  tooling: string[];
 }
 
 export interface CertificationImage {
@@ -78,6 +71,7 @@ export interface CertificationImage {
 
 export interface CertificationItem {
   id: string;
+  index: string;
   title: string;
   issuer: string;
   issued: string;
@@ -89,17 +83,13 @@ export interface CertificationItem {
 
 export const PROFILE = {
   name: "Wisnu Gholimsyah",
-  shortHandle: "wisnu.sec",
+  firstName: "Wisnu",
+  lastName: "Gholimsyah",
   role: "Cybersecurity Engineer",
-  headline: "Securing web applications, infrastructure & enterprise systems.",
-  specialties: [
-    "Penetration Testing",
-    "Vulnerability Research",
-    "Network Security",
-  ],
-  availability: "Open to Penetration Testing & Cybersecurity Analyst Roles",
-  location: "Bandung / Jakarta, Indonesia",
-  languages: "Indonesian (Native) · English (Professional)",
+  locationShort: "Bandung, ID",
+  locationFull: "Bandung / Jakarta, Indonesia",
+  languages: "Indonesian, English",
+  availability: "Available for Pentest & Security Analyst roles",
   cvPath: "/Wisnu-Gholimsyah-CV.pdf",
   cvDownloadName: "Wisnu-Gholimsyah-CV.pdf",
   portraitPath: "/images/wisnu-portrait.jpg",
@@ -111,101 +101,101 @@ export const PROFILE = {
   githubDisplay: "github.com/Wisnusyaah",
   githubUrl: "https://github.com/Wisnusyaah",
   siteUrl: "https://wisnu-portofolio.vercel.app",
-  stats: [
+  ledger: [
     {
+      label: "PRACTICAL LABS",
       value: "100+",
-      label: "Practical Security Labs",
-      detail: "Offensive & Linux hardening",
+      subvalue: "Linux & web exploitation",
     },
     {
+      label: "FINDINGS REPORTED",
       value: "18",
-      label: "Documented Findings",
-      detail: "11 bootcamp · 7 live web audit",
+      subvalue: "11 bootcamp · 7 live audit",
     },
     {
-      value: "3",
-      label: "Verified Certifications",
-      detail: "Fortinet · Merdeka Siber · Cisco",
+      label: "CREDENTIALS",
+      value: "03",
+      subvalue: "Fortinet · Merdeka Siber · Cisco",
     },
     {
+      label: "EDUCATION",
       value: "3.42",
-      label: "B.Sc. Informatics GPA",
-      detail: "Telkom Univ · 3.5 yrs",
+      subvalue: "B.Sc. Informatics · Telkom Univ",
     },
-  ] satisfies StatItem[],
+  ] satisfies SpecLedgerItem[],
   bio: [
-    "Informatics graduate from Telkom University specializing in Cyber Security, Ethical Hacking, and Web Application Security. Experienced in identifying critical web vulnerabilities including SQLi, IDOR, Stored XSS, and SSRF using offensive security toolchains such as Kali Linux and Burp Suite.",
-    "Comfortable across Linux environments, system administration, and executive-grade technical security reporting. Completed 100 hands-on labs through Merdeka Siber Bootcamp and conducted a simulated web penetration test documenting 11 vulnerabilities with CVSS scoring.",
-    "Previously interned at BPJS Kesehatan Kantor Pusat as an AI Engineer & Data Scientist—building Transformer NLP pipelines, PII masking workflows, OCR proofs of concept, and facial comparison pipelines. Ready to deliver immediate impact in penetration testing or cybersecurity analyst roles.",
+    "Informatics graduate from Telkom University specializing in Cyber Security, Ethical Hacking, and Web Application Security. Focused on uncovering high-impact web flaws—SQLi, IDOR, Stored XSS, SSRF, and CSRF—through structured manual testing backed by Kali Linux and Burp Suite.",
+    "Experienced across Linux administration, endpoint detection, and executive-grade technical reporting. Completed 100 practical labs in Merdeka Siber Bootcamp Batch #23 and executed a simulated web penetration test documenting 11 vulnerabilities with manual CVSS scoring.",
+    "Previously interned at BPJS Kesehatan Kantor Pusat as an AI Engineer & Data Scientist, delivering Transformer NLP pipelines, PII masking workflows, OCR proofs of concept, and facial comparison systems. Bringing engineering rigor to offensive security and security analyst teams.",
   ],
-  focusPillars: [
-    {
-      title: "Web App Penetration Testing",
-      description:
-        "End-to-end manual and tool-assisted vulnerability assessments mapped to OWASP risks and manual CVSS v3.1 scoring.",
-      tags: ["Burp Suite", "OWASP Top 10", "CVSS v3.1"],
-    },
-    {
-      title: "Detection & EDR Engineering",
-      description:
-        "Hands-on SIEM/EDR deployment with Wazuh, CIS Benchmark SCA auditing, log forensics, and MITRE ATT&CK mapping.",
-      tags: ["Wazuh EDR", "MITRE ATT&CK", "CIS Benchmark"],
-    },
-    {
-      title: "AI & Security Engineering",
-      description:
-        "Applied Python automation, NLP classification, and PII data sanitization built during enterprise internship delivery.",
-      tags: ["Python", "PII Masking", "Automation"],
-    },
-  ] satisfies FocusPillar[],
 } as const;
 
 export const PROJECTS: ProjectItem[] = [
   {
     id: "vuln-assessment",
+    index: "01",
     code: "SEC-01",
+    year: "2026",
     title: "Custom Web Vulnerability Assessment",
-    category: "Offensive Security",
-    statusLabel: "7 Findings · CVSS 3.1",
-    statusTone: "rose",
+    category: "Offensive",
+    outcomeTag: "7 Findings · CVSS v3.1",
     summary:
-      "Comprehensive manual and tool-assisted vulnerability assessment of a live web application, identifying 7 security findings scored with CVSS v3.1 and documented with remediation guidance.",
-    metricPrimary: "7 vulnerabilities",
-    metricSecondary: "Manual CVSS v3.1",
+      "Manual and tool-assisted assessment of a live web application from reconnaissance to remediation reporting.",
     overview:
-      "Conducted a comprehensive manual vulnerability assessment against a live web application target. Followed a structured methodology from reconnaissance through exploitation, with each finding scored using CVSS v3.1 and documented in a professional report format.",
+      "Conducted a comprehensive manual vulnerability assessment against a live web application target. Followed a structured end-to-end methodology from reconnaissance through controlled exploitation, scoring every finding manually with CVSS v3.1 and documenting reproducible remediation guidance.",
     methodology: [
       "Reconnaissance",
       "Enumeration",
       "Manual Testing",
       "Tool-Assisted Validation",
       "CVSS v3.1 Scoring",
-      "Remediation Report",
+      "Remediation Writeup",
     ],
-    findingsTitle: "Documented Findings",
+    findingsTitle: "Documented Vulnerabilities",
     findings: [
-      "Security Misconfiguration — exposed admin panels & debug endpoints",
-      "IDOR — Insecure Direct Object Reference in user data API",
-      "Stored XSS — persistent script injection in comment fields",
-      "SSRF — Server-Side Request Forgery via URL parameter",
-      "Brute Force — missing rate limiting on authentication endpoint",
-      "CSRF — absent token validation on state-changing requests",
-      "Stored HTML Injection — arbitrary HTML injection in user profile fields",
+      {
+        title: "Security Misconfiguration",
+        detail: "Exposed admin panels and debug endpoints accessible without strict hardening.",
+      },
+      {
+        title: "IDOR (Insecure Direct Object Reference)",
+        detail: "Unauthorized cross-account data exposure via user API object identifiers.",
+      },
+      {
+        title: "Stored XSS",
+        detail: "Persistent client-side script injection inside unescaped comment fields.",
+      },
+      {
+        title: "SSRF (Server-Side Request Forgery)",
+        detail: "Server-initiated outbound request manipulation through URL parameters.",
+      },
+      {
+        title: "Authentication Brute Force",
+        detail: "Missing rate limiting and lockout controls on authentication endpoints.",
+      },
+      {
+        title: "CSRF (Cross-Site Request Forgery)",
+        detail: "Missing anti-CSRF token validation on state-changing HTTP actions.",
+      },
+      {
+        title: "Stored HTML Injection",
+        detail: "Arbitrary HTML markup persistence within user profile input fields.",
+      },
     ],
     tools: [
       "Burp Suite Pro",
       "sqlmap",
       "Gobuster",
       "Nmap",
-      "CVSS v3.1 Calculator",
+      "CVSS v3.1",
       "Python",
     ],
-    takeawaysTitle: "Deliverable & Outcome",
+    takeawaysTitle: "Deliverable",
     takeaways:
-      "Produced an executive-ready penetration test writeup covering proof-of-concept evidence, step-by-step reproduction steps, CVSS v3.1 risk ratings, and concrete engineering remediation recommendations for all 7 vulnerabilities.",
+      "Delivered a structured security assessment report containing proof-of-concept evidence, step-by-step reproduction sequences, manual CVSS v3.1 severity vectors, and actionable engineering fixes for all 7 vulnerabilities.",
     links: [
       {
-        label: "View Assessment Report / POC",
+        label: "Open Assessment Report / POC",
         url: "https://drive.google.com/file/d/1eSdF9h7DcQfixN8jZuOblm2fbj-mbXws/view?usp=sharing",
         kind: "report",
       },
@@ -213,50 +203,63 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "wazuh-edr",
+    index: "02",
     code: "SEC-02",
+    year: "2026",
     title: "EDR Implementation & Attack Simulation — Wazuh",
     category: "Detection & EDR",
-    statusLabel: "SCA + MITRE ATT&CK",
-    statusTone: "cyan",
+    outcomeTag: "Rule 60204 · MITRE ATT&CK",
     summary:
-      "Deployed a centralized Wazuh EDR stack monitoring Windows endpoints, validated live alerts against Nmap reconnaissance and SMB brute-force simulations, and mapped detections to MITRE ATT&CK.",
-    metricPrimary: "2 attack scenarios",
-    metricSecondary: "Rule 60204 verified",
+      "Wazuh Manager and Windows endpoint EDR deployment validated against Nmap recon and SMB brute-force attacks.",
     overview:
-      "Built, tested, and analyzed an Endpoint Detection & Response (EDR) system on Windows infrastructure using Wazuh. Deployed a centralized Wazuh Manager on Linux and connected a Windows endpoint agent to establish full security monitoring coverage.",
+      "Built, tested, and analyzed an Endpoint Detection & Response (EDR) stack on Windows infrastructure using Wazuh. Deployed a centralized Wazuh Manager on Linux connected to a Windows endpoint agent to validate real-time detection rules and CIS Benchmark hardening compliance.",
     methodology: [
-      "Wazuh Manager & Agent Setup",
-      "CIS Benchmark SCA Audit",
+      "Manager & Agent Setup",
+      "CIS Benchmark SCA",
       "Nmap Recon Simulation",
       "SMB Brute-Force Attack",
       "Log Correlation Forensics",
       "MITRE ATT&CK Mapping",
     ],
-    findingsTitle: "Technical Implementation & Validation",
+    findingsTitle: "Implementation & Validation",
     findings: [
-      "Deployment — Wazuh Manager on Linux paired with a monitored Windows endpoint agent",
-      "SCA Audit — Security Configuration Assessment benchmarked against CIS standards",
-      "Attack Sim #1 — Aggressive Nmap scan for reconnaissance and port enumeration detection",
-      "Attack Sim #2 — SMB brute-force validating suspicious authentication alerts (Rule 60204)",
-      "Log Forensics — Raw Windows event log analysis via the Wazuh correlation engine",
-      "MITRE ATT&CK — Mapped detected tactics and techniques directly to the ATT&CK framework",
+      {
+        title: "Centralized EDR Deployment",
+        detail: "Configured Wazuh Manager on Linux linked with a live Windows endpoint agent and Sysmon telemetry.",
+      },
+      {
+        title: "Security Configuration Assessment",
+        detail: "Audited host posture against CIS Benchmarks to surface actionable hardening gaps.",
+      },
+      {
+        title: "Attack Simulation #1 — Reconnaissance",
+        detail: "Executed aggressive Nmap scanning to validate port enumeration visibility.",
+      },
+      {
+        title: "Attack Simulation #2 — SMB Brute Force",
+        detail: "Ran credential attacks via CrackMapExec, triggering Wazuh Rule 60204 alerts within seconds.",
+      },
+      {
+        title: "Log Forensics & MITRE Mapping",
+        detail: "Correlated raw Windows event logs and mapped every observed tactic to MITRE ATT&CK.",
+      },
     ],
     tools: [
       "Wazuh SIEM/EDR",
+      "Sysmon",
       "Windows Endpoint",
       "Kali Linux",
       "Nmap",
       "CrackMapExec",
       "MITRE ATT&CK",
       "CIS Benchmark",
-      "Sysmon",
     ],
-    takeawaysTitle: "Key Findings",
+    takeawaysTitle: "Outcome",
     takeaways:
-      "Successfully validated EDR detection capabilities across two adversary attack vectors. Wazuh Rule 60204 triggered on SMB brute-force attempts within seconds, while the SCA audit surfaced actionable CIS Benchmark hardening gaps.",
+      "Validated sub-second EDR alert fidelity across two live attack vectors, confirmed Rule 60204 coverage on SMB authentication abuse, and produced CIS hardening recommendations mapped to MITRE ATT&CK.",
     links: [
       {
-        label: "View EDR Documentation / POC",
+        label: "Open EDR Documentation / POC",
         url: "https://drive.google.com/file/d/1Kr0qJt0J-xDTba75FHCXkzcS2xjvVHAU/view?usp=sharing",
         kind: "poc",
       },
@@ -264,25 +267,38 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "merdeka-siber",
+    index: "03",
     code: "SEC-03",
+    year: "2026",
     title: "Merdeka Siber — Offensive Security Bootcamp",
-    category: "Offensive Security",
-    statusLabel: "100 Labs · 11 Vulns",
-    statusTone: "emerald",
+    category: "Offensive",
+    outcomeTag: "100 Labs · 11 Vulns",
     summary:
-      "Completed 100 practical labs across 20 security modules (60 hours) covering Linux hardening, web exploitation, and privilege escalation, culminating in a simulated pentest documenting 11 vulnerabilities.",
-    metricPrimary: "100 practical labs",
-    metricSecondary: "11 vulns reported",
+      "60-hour intensive covering 20 security modules, 100 practical labs, and an 11-finding simulated web pentest.",
     overview:
-      "Completed an intensive online cybersecurity bootcamp (Jan – Mar 2026) focused on offensive security. Mastered 100 practical labs covering Linux administration and critical web vulnerability exploitation, then executed a simulated web penetration test documenting 11 vulnerabilities in a professional security report.",
-    findingsTitle: "Core Lab Domains",
+      "Completed the 60-hour Merdeka Siber Academy Cyber Security Engineer Bootcamp (Batch #23, Jan – Mar 2026). Completed 100 hands-on labs spanning Linux administration, web exploitation, privilege escalation, and SIEM defense, culminating in a simulated web penetration test documenting 11 vulnerabilities.",
+    findingsTitle: "Core Practical Domains",
     findings: [
-      "Linux Administration & System Hardening",
-      "Web Vulnerability Exploitation (SQLi, XSS, SSRF, IDOR, CSRF)",
-      "Privilege Escalation (SUID binaries, sudo misconfigurations, kernel exploits)",
-      "Service Enumeration, Fingerprinting & Server Machine Hacking",
-      "Simulated End-to-End Web Penetration Testing",
-      "Professional Security Report Writing & Risk Prioritization",
+      {
+        title: "Linux Administration & Hardening",
+        detail: "Filesystem permissions, service configuration, and attack-surface minimization.",
+      },
+      {
+        title: "Web Vulnerability Exploitation",
+        detail: "Hands-on exploitation of SQLi, Reflected/Stored/Blind XSS, SSRF, IDOR, CSRF, and unrestricted file upload.",
+      },
+      {
+        title: "Privilege Escalation",
+        detail: "Local escalation vectors via SUID binaries, sudo misconfigurations, and kernel exposures.",
+      },
+      {
+        title: "Service Enumeration & Server Hacking",
+        detail: "Active fingerprinting, directory discovery, CTF machine compromise, and post-exploitation.",
+      },
+      {
+        title: "Simulated Web Pentest & Reporting",
+        detail: "Documented 11 real vulnerabilities with CVSS scoring in an executive security report.",
+      },
     ],
     tools: [
       "Kali Linux",
@@ -292,19 +308,19 @@ export const PROJECTS: ProjectItem[] = [
       "Gobuster",
       "Metasploit",
       "LinPEAS",
-      "Custom Scripts",
+      "Wireshark",
     ],
-    takeawaysTitle: "Key Takeaways",
+    takeawaysTitle: "Outcome",
     takeaways:
-      "Built an end-to-end penetration testing workflow from reconnaissance through executive reporting, achieving Certificate of Excellence honors in Batch #23 while documenting 11 vulnerabilities with CVSS scoring.",
+      "Earned Certificate of Excellence honors in Batch #23 while solidifying a repeatable penetration testing lifecycle from initial recon to CVSS-scored executive reporting.",
     links: [
       {
-        label: "Security Report / POC",
+        label: "Open Security Report / POC",
         url: "https://drive.google.com/file/d/1C9mvyObrvJwcqwBVxMm576dUs6MJHAsR/view?usp=sharing",
         kind: "report",
       },
       {
-        label: "Certificate of Completion",
+        label: "Open Completion Certificate",
         url: "https://drive.google.com/file/d/1v1Ccg1d70LVezYpz8gSOFPiXk7w-Q1uk/view?usp=drive_link",
         kind: "certificate",
       },
@@ -312,24 +328,38 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "net-extend",
+    index: "04",
     code: "NET-04",
+    year: "2025",
     title: "Extended Multi-Router Network Architecture",
-    category: "Network Engineering",
-    statusLabel: "3 Nodes · 99.5%+ Uptime",
-    statusTone: "amber",
+    category: "Network",
+    outcomeTag: "3 Nodes · 99.5%+ Uptime",
     summary:
-      "Designed and deployed a segmented multi-router network topology extending seamless connectivity across three residential nodes with VLAN isolation, OSPF routing, and 802.11r roaming.",
-    metricPrimary: "3 network nodes",
-    metricSecondary: "VLAN + OSPF",
+      "Segmented multi-router residential network architecture with VLAN isolation, OSPF routing, and 802.11r roaming.",
     overview:
-      "Designed and deployed a multi-router network architecture that extends internet connectivity across three separate residential nodes. The setup includes seamless wireless handoff between access points, centralized routing, and bridged network segments with strict firewall policies.",
-    findingsTitle: "Architecture Components",
+      "Designed and deployed a multi-router architecture extending reliable connectivity across three separate residential nodes. Engineered centralized gateway routing, bridged segments, 802.11r seamless handoff, and strict inter-VLAN firewall policies.",
+    findingsTitle: "Architecture Specification",
     findings: [
-      "Primary Gateway Router — centralized DHCP server, NAT, and firewall rule enforcement",
-      "Bridge Node #1 — wireless bridge configuration with structured VLAN tagging",
-      "Bridge Node #2 — access point configured for seamless wireless roaming (802.11r)",
-      "Inter-Node Routing — static routes combined with OSPF for resilient failover",
-      "Network Segmentation — isolated VLANs separating IoT, guest, and trusted traffic",
+      {
+        title: "Primary Gateway Router",
+        detail: "Centralized DHCP server, NAT translation, and stateful firewall rule enforcement.",
+      },
+      {
+        title: "Bridge Node #1 — Tagged Uplinks",
+        detail: "Wireless bridge mode carrying structured VLAN tags across segments.",
+      },
+      {
+        title: "Bridge Node #2 — Seamless Roaming",
+        detail: "Access point deployment tuned for fast 802.11r client handoff.",
+      },
+      {
+        title: "Inter-Node Routing",
+        detail: "Static routing paired with OSPF for automated path redundancy.",
+      },
+      {
+        title: "Zero-Trust Local Segmentation",
+        detail: "Isolated VLANs separating IoT devices, guest access, and trusted hosts.",
+      },
     ],
     tools: [
       "MikroTik RouterOS",
@@ -340,16 +370,61 @@ export const PROJECTS: ProjectItem[] = [
       "Firewall Rules",
       "DHCP Relay",
     ],
-    takeawaysTitle: "Operational Results",
+    takeawaysTitle: "Operational Result",
     takeaways:
-      "Successfully extended reliable network coverage across all three nodes with seamless handoff, full inter-VLAN segmentation governed by firewall policies, and 99.5%+ sustained uptime since deployment.",
+      "Delivered resilient coverage across all three nodes with seamless wireless roaming, firewall-governed inter-VLAN segmentation, and 99.5%+ uptime since deployment.",
     links: [
       {
-        label: "View Network Documentation / POC",
+        label: "Open Network Documentation / POC",
         url: "https://drive.google.com/file/d/1PSZotAkJfdOaK8AdUHo63PBPAPNdUDSM/view?usp=sharing",
         kind: "poc",
       },
     ],
+  },
+];
+
+export const CAPABILITY_COLUMNS: CapabilityColumn[] = [
+  {
+    index: "I",
+    title: "Offensive Security",
+    summary:
+      "Manual web application penetration testing, attack surface enumeration, and CVSS v3.1 risk writeups.",
+    disciplines: [
+      "Web Application Penetration Testing",
+      "Vulnerability Assessment & Exploitation",
+      "SQLi · IDOR · Stored XSS · SSRF · CSRF",
+      "Manual CVSS v3.1 Scoring & PoC Writing",
+      "Linux Privilege Escalation & Enumeration",
+    ],
+    tooling: ["Kali Linux", "Burp Suite Pro", "Nmap", "sqlmap", "Gobuster", "Postman"],
+  },
+  {
+    index: "II",
+    title: "Defense, EDR & Network",
+    summary:
+      "Endpoint telemetry engineering, security configuration auditing, log forensics, and segmented routing.",
+    disciplines: [
+      "SIEM / EDR Monitoring & Rule Validation",
+      "CIS Benchmark Security Audits (SCA)",
+      "MITRE ATT&CK Tactic & Technique Mapping",
+      "Digital Forensics & Packet Analysis",
+      "VLAN Segmentation, OSPF & Firewall Rules",
+    ],
+    tooling: ["Wazuh SIEM/EDR", "Sysmon", "Wireshark", "Autopsy", "MikroTik", "OpenWrt"],
+  },
+  {
+    index: "III",
+    title: "Engineering & AI Systems",
+    summary:
+      "Security scripting, NLP/OCR pipeline development, privacy-preserving PII masking, and technical leadership.",
+    disciplines: [
+      "Python Security & Automation Scripting",
+      "Transformer NLP Classification Pipelines",
+      "Data Sanitization & PII Masking",
+      "OCR & Facial Embedding Comparison",
+      "Executive Security Reporting",
+    ],
+    tooling: ["Python", "JavaScript", "SQL", "Bash", "Go", "C++", "Java", "Dart", "MySQL"],
   },
 ];
 
@@ -358,43 +433,42 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: "bpjs-kesehatan",
     role: "AI Engineer & Data Scientist",
     organization: "BPJS Kesehatan Kantor Pusat",
-    location: "Jakarta, Indonesia",
-    period: "Jun 2025 – Aug 2025",
+    location: "Jakarta, ID",
+    period: "JUN 2025 — AUG 2025",
     type: "Internship",
     highlights: [
       "Developed an NLP pipeline using Transformer models to automate customer complaint classification and streamline data triaging.",
       "Standardized unstructured text data through normalization, tokenization, and PII masking for privacy-preserving model training.",
-      "Built an OCR Proof of Concept with image normalization to reliably extract structured text from official documents.",
-      "Designed a facial comparison pipeline utilizing embedding extraction and similarity scoring for identity verification.",
-      "Delivered deployable model artifacts and technical documentation to ensure reproducibility and seamless system integration.",
+      "Built an OCR Proof of Concept with image normalization to extract structured text reliably from official documents.",
+      "Designed a facial comparison pipeline using embedding extraction and similarity scoring for identity verification.",
+      "Delivered deployable model artifacts and technical documentation to ensure reproducibility and clean system integration.",
     ],
   },
   {
     id: "hima-head",
     role: "Head of Leadership Development Division",
     organization: "BPH HIMA IF, Telkom University",
-    location: "Bandung, Indonesia",
-    period: "Apr 2025 – Jan 2026",
+    location: "Bandung, ID",
+    period: "APR 2025 — JAN 2026",
     type: "Leadership",
     highlights: [
-      "Directed a 14-member division to plan, coordinate, and execute five core student development programs throughout the year.",
-      "Designed a step-by-step training curriculum (FORTRAN, FOREV, Staff Muda, LEADS, and Upgrading Skill) strengthening technical and organizational readiness.",
-      "Collaborated with university officials, alumni, and internal divisions while maintaining structured project documentation across Notion and Google Drive.",
-      "Evaluated program impact through participant surveys, structured feedback loops, and one-on-one mentoring.",
+      "Directed a 14-member division to plan, coordinate, and execute five flagship student development programs across the year.",
+      "Designed a progressive training curriculum (FORTRAN, FOREV, Staff Muda, LEADS, Upgrading Skill) building leadership and organizational readiness.",
+      "Collaborated with university officials, alumni, and internal divisions while maintaining structured documentation in Notion and Google Drive.",
+      "Evaluated program effectiveness via participant surveys, structured feedback loops, and personal mentoring.",
     ],
   },
   {
     id: "hima-staff",
     role: "Staff of Leadership Development Division",
     organization: "BPH HIMA IF, Telkom University",
-    location: "Bandung, Indonesia",
-    period: "Jun 2024 – Feb 2025",
+    location: "Bandung, ID",
+    period: "JUN 2024 — FEB 2025",
     type: "Leadership",
     highlights: [
-      "Served as main Project Manager for FORTRAN, the flagship leadership and orientation program for incoming Informatics freshmen.",
-      "Coordinated end-to-end event delivery from training module conceptualization to live field execution.",
-      "Facilitated group discussions, drove participant engagement, and evaluated student progression across program milestones.",
-      "Managed operational logistics and administrative workflows to keep delivery on schedule.",
+      "Served as main Project Manager for FORTRAN, the foundational leadership and orientation program for incoming Informatics freshmen.",
+      "Coordinated end-to-end delivery from curriculum module design to live field execution.",
+      "Facilitated group discussions, managed participant engagement, and evaluated student progression throughout the program.",
     ],
   },
 ];
@@ -404,119 +478,34 @@ export const EDUCATION: EducationItem[] = [
     id: "telkom-university",
     institution: "Universitas Telkom",
     degree: "Bachelor of Informatics (S1 Informatika)",
-    period: "Sep 2022 – Jan 2026",
-    location: "Bandung, Indonesia",
-    badge: "Graduated in 3.5 Years",
+    period: "SEP 2022 — JAN 2026",
+    location: "Bandung, ID",
+    credential: "Graduated in 3.5 Years",
     metric: "GPA 3.42 / 4.00",
     summary:
-      "Focused coursework in Cyber Security, Digital Forensics, and Intelligent Security Systems, complemented by hands-on engineering in an IoT-based final project.",
+      "Coursework focused on Cyber Security, Digital Forensics, and Intelligent Security Systems, complemented by an IoT-based engineering final project.",
   },
   {
     id: "merdeka-siber-edu",
     institution: "Merdeka Siber Academy",
-    degree: "Certificate in Cyber Security Engineer (Batch #23)",
-    period: "Jan 2026 – Mar 2026",
-    location: "Online · 20 Modules · 60 Hours",
-    badge: "Certificate of Excellence",
+    degree: "Cyber Security Engineer Bootcamp — Batch #23",
+    period: "JAN 2026 — MAR 2026",
+    location: "Online · 60 Hours",
+    credential: "Certificate of Excellence",
     metric: "100 Labs · 11 Vulns",
     summary:
-      "Intensive hands-on training in Linux administration, critical web vulnerability exploitation, SIEM/Wazuh attack & defense, and professional penetration test reporting.",
-  },
-];
-
-export const CORE_SKILLS: CoreSkill[] = [
-  {
-    name: "Penetration Testing",
-    category: "Offensive Security",
-    level: 82,
-    detail: "Web app testing, OWASP Top 10, manual & Burp Suite exploitation",
-  },
-  {
-    name: "Technical Security Reporting",
-    category: "Documentation",
-    level: 80,
-    detail: "Manual CVSS v3.1 scoring, reproduction PoCs & remediation guidance",
-  },
-  {
-    name: "Vulnerability Assessment",
-    category: "Risk Analysis",
-    level: 78,
-    detail: "Reconnaissance, enumeration, SQLi, IDOR, Stored XSS, SSRF & CSRF",
-  },
-  {
-    name: "Python Scripting & Automation",
-    category: "Engineering",
-    level: 75,
-    detail: "Security scripting, NLP/ML pipelines, OCR & PII masking workflows",
-  },
-  {
-    name: "Network Security",
-    category: "Infrastructure",
-    level: 70,
-    detail: "VLAN segmentation, firewall policies, OSPF routing & Wireshark analysis",
-  },
-  {
-    name: "Digital Forensics & EDR",
-    category: "Cyber Defense",
-    level: 68,
-    detail: "Wazuh SIEM/EDR monitoring, Autopsy forensics & MITRE ATT&CK mapping",
-  },
-];
-
-export const TOOL_GROUPS: ToolGroup[] = [
-  {
-    title: "Offensive & Security Arsenal",
-    subtitle: "Penetration testing, scanning & detection platforms",
-    items: [
-      "Kali Linux",
-      "Burp Suite",
-      "Nmap",
-      "sqlmap",
-      "Gobuster",
-      "Wireshark",
-      "Wazuh SIEM/EDR",
-      "Autopsy",
-      "Postman",
-      "MySQL",
-    ],
-  },
-  {
-    title: "Programming & Scripting",
-    subtitle: "Automation, web, systems & security tooling",
-    items: [
-      "Python",
-      "JavaScript",
-      "SQL",
-      "Bash",
-      "C++",
-      "Java",
-      "Go",
-      "Dart",
-    ],
-  },
-  {
-    title: "Defense, Analysis & Systems",
-    subtitle: "Frameworks, operating systems & core fundamentals",
-    items: [
-      "CVSS v3.1 Scoring",
-      "MITRE ATT&CK",
-      "CIS Benchmark SCA",
-      "Linux Administration",
-      "Threat Intelligence",
-      "Computer Networks",
-      "PII Masking",
-      "Technical Reporting",
-    ],
+      "20-module hands-on program spanning Linux hardening, OWASP web exploitation, Android pentesting, Wireshark & Wazuh attack/defense, and security reporting.",
   },
 ];
 
 export const CERTIFICATIONS: CertificationItem[] = [
   {
     id: "fortinet-fcf",
+    index: "01",
     title: "Fortinet Certified Fundamentals in Cybersecurity",
     issuer: "Fortinet Training Institute",
-    issued: "July 14, 2026",
-    validUntil: "July 14, 2028",
+    issued: "Jul 14, 2026",
+    validUntil: "Jul 14, 2028",
     credentialId: "1197357869WG",
     images: [
       {
@@ -528,10 +517,11 @@ export const CERTIFICATIONS: CertificationItem[] = [
   },
   {
     id: "merdeka-siber-coe",
+    index: "02",
     title: "Certificate of Excellence — Cyber Security Engineer",
     issuer: "Merdeka Siber Academy · Batch #23",
-    issued: "March 20, 2026",
-    validUntil: "March 20, 2028",
+    issued: "Mar 20, 2026",
+    validUntil: "Mar 20, 2028",
     credentialId: "MS/BOCSE/COE/23/2026/036",
     scope: "20 modules · 60 hours · 100 labs",
     images: [
@@ -549,9 +539,10 @@ export const CERTIFICATIONS: CertificationItem[] = [
   },
   {
     id: "cisco-intro-cybersec",
+    index: "03",
     title: "Introduction to Cybersecurity",
     issuer: "Cisco Networking Academy",
-    issued: "July 16, 2026",
+    issued: "Jul 16, 2026",
     credentialId: "a3063dca-7d27-48eb-81e6-70078d929ef6",
     images: [
       {

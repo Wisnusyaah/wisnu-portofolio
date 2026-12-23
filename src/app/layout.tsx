@@ -1,18 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { PROFILE } from "@/data/portfolio";
-import { ScrollProgress } from "@/components/ScrollProgress";
 
-const geistSans = Geist({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -20,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(PROFILE.siteUrl),
   title: `${PROFILE.name} — ${PROFILE.role}`,
   description:
-    "Cybersecurity Engineer specializing in Penetration Testing, Vulnerability Research, Web Application Security, and EDR Detection Engineering.",
+    "Cybersecurity Engineer specializing in Web Application Penetration Testing, Vulnerability Research, Wazuh EDR, and Network Security.",
   alternates: {
     canonical: "/",
   },
@@ -30,7 +43,7 @@ export const metadata: Metadata = {
     siteName: PROFILE.name,
     title: `${PROFILE.name} — ${PROFILE.role}`,
     description:
-      "Penetration Testing · Vulnerability Research · Network Security · Wazuh EDR.",
+      "Penetration Testing · Vulnerability Research · Wazuh EDR · Network Security.",
     images: [
       {
         url: PROFILE.portraitPath,
@@ -42,13 +55,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${PROFILE.name} — ${PROFILE.role}`,
     description:
-      "Penetration Testing · Vulnerability Research · Network Security · Wazuh EDR.",
+      "Penetration Testing · Vulnerability Research · Wazuh EDR · Network Security.",
     images: [PROFILE.portraitPath],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090c",
+  themeColor: "#0b0b0a",
   width: "device-width",
   initialScale: 1,
 };
@@ -61,10 +74,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark`}
+      data-theme="dark"
+      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#07090c] text-slate-200 antialiased">
-        <ScrollProgress />
+      <body className="min-h-screen bg-canvas text-ink antialiased">
         {children}
       </body>
     </html>
